@@ -42,3 +42,5 @@ Durante el proyecto, reemplacen esta sección con información concreta:
 - Presentación y demostración en `presentacion/README.md`.
 
 Antes de entregar, el README debe describir su solución y contener comandos que hayan comprobado.
+
+Prueba de proteccion de main por Joel.
