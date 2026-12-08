@@ -1,4 +1,4 @@
-# Diseño de la solución
+﻿# Diseño de la solución
 
 ## Problema y alcance
 El Centro Horizonte recibe consultas administrativas sobre cursos, inscripciones, horarios y certificaciones. El prototipo resuelve la lectura automatizada de estas consultas, clasificándolas para responderlas con información oficial o derivarlas a un humano. El alcance se limita a consultas en texto plano (`.txt`), usando solo datos sintéticos y la documentación local proporcionada, sin interfaz gráfica ni bases de datos externas.
@@ -31,7 +31,7 @@ y devuelve un JSON con el contrato definido (`id`, `category`, `status`,
 
 Nodos, en orden:
 1. **Webhook:** recibe `{"id": "...", "question": "..."}`.
-2. **Extract from File:** carga la documentación del centro como texto.
+2. **Read/Write Files from Disk + Extract from File:** leen `knowledge_base.md` y lo convierten en texto.
 3. **Basic LLM Chain + Google Gemini Chat Model:** responde usando únicamente
    la documentación y decide entre `resolved` y `needs_review`.
 4. **Code in JavaScript:** valida y normaliza la salida del modelo.

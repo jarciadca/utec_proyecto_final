@@ -1,4 +1,4 @@
-# Bitácora del equipo
+﻿# Bitácora del equipo
 
 ## Integrantes y acuerdos
 - **Joel:** Programador Python.
@@ -23,5 +23,5 @@ Acordamos usar ramas protegidas y Pull Requests para revisar el trabajo cruzado.
 - **Cambios:** Se publicó el workflow `Consultas Horizonte` y quedó activo el webhook de producción `POST /webhook/consultas`. Se probaron tres consultas con curl: `consulta_001` devolvió `resolved` con `sources: ["institucion"]`; `consulta_002` (precio y cuotas) devolvió `needs_review` porque la documentación no informa costos ni cuotas; `consulta_003` (capital de Francia) devolvió `needs_review` con categoría `fuera_de_alcance` y `sources: []`. Se exportó el workflow como `workflow.json` (con el prompt incluido y sin API keys en texto plano) y se agregó la sección "Workflow de n8n" en `docs/diseno.md`. Se subió todo a la rama `feat/workflow-n8n` (commit `92520f7`), sin los archivos `consulta*.json` de prueba.
 - **Decisiones:** Se usa Gemini 3.5 Flash Lite porque `gemini-2.5-flash` ya no estaba disponible para cuentas nuevas. Se deriva con `needs_review` cuando falta información, la consulta es ambigua, está fuera de alcance o requiere gestión humana; la ausencia de información no se interpreta como que algo no existe. `fuera_de_alcance` se devuelve en `category`, no en `reason`.
 - **Problemas:** El error 404 en producción se debía a que el workflow no estaba publicado. El error 422 venía de las comillas del JSON en PowerShell, y se resolvió enviando el JSON desde un archivo UTF-8 con `--data-binary`.
-- **Pendientes:** Abrir el PR hacia `main` y pedir revisión a Joel o Cristian. Coordinar con Joel la conexión de su Python al webhook: n8n solo escucha en `127.0.0.1:5678`, así que debe probar desde la misma máquina o hay que abrir el puerto. Confirmar que Joel lee `category` para el caso `fuera_de_alcance`.
-- **Evidencia:** Rama `feat/workflow-n8n`, commit `92520f7`. Link del PR: completar cuando lo abras.
+- **Pendientes:** Esperar la aprobación del PR #4 por jarciadca o Cristian. Coordinar con Joel la conexión de su Python al webhook: n8n solo escucha en `127.0.0.1:5678`, así que debe probar desde la misma máquina o hay que abrir el puerto. Confirmar que Joel lee `category` para el caso `fuera_de_alcance`.
+- **Evidencia:** Rama `feat/workflow-n8n`, commit `92520f7`. PR #4: https://github.com/jarciadca/utec_proyecto_final/pull/4
