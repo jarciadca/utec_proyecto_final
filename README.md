@@ -43,4 +43,4 @@ Durante el proyecto, reemplacen esta sección con información concreta:
 
 Antes de entregar, el README debe describir su solución y contener comandos que hayan comprobado.
 
-Prueba de proteccion de main por Joel.
+Prueba de proteccion de main por Joel. - 1
