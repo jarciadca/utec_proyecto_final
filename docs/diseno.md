@@ -1,4 +1,4 @@
-# Diseño de la solución
+﻿# Diseño de la solución
 
 ## Problema y alcance
 El Centro Horizonte recibe consultas administrativas sobre cursos, inscripciones, horarios y certificaciones. El prototipo resuelve la lectura automatizada de estas consultas, clasificándolas para responderlas con información oficial o derivarlas a un humano. El alcance se limita a consultas en texto plano (`.txt`), usando solo datos sintéticos y la documentación local proporcionada, sin interfaz gráfica ni bases de datos externas.
@@ -22,3 +22,26 @@ La documentación institucional se envía a Gemini como contexto, no para entren
 - **Estela:** Construcción del workflow en n8n, diseño del prompt y configuración de la credencial de Gemini.
 - **Cristian:** Integración de componentes, ejecución de las pruebas técnicas y documentación en `docs/pruebas.md`.
 - **Revisión:** Todos los cambios se integran mediante Pull Requests en GitHub, requiriendo la aprobación de al menos un compañero que no sea el autor del código.
+
+## Workflow de n8n
+
+El flujo `Consultas Horizonte` expone un webhook POST en `/webhook/consultas`
+y devuelve un JSON con el contrato definido (`id`, `category`, `status`,
+`answer`, `reason`, `sources`).
+
+Nodos, en orden:
+1. **Webhook:** recibe `{"id": "...", "question": "..."}`.
+2. **Read/Write Files from Disk + Extract from File:** leen `knowledge_base.md` y lo convierten en texto.
+3. **Basic LLM Chain + Google Gemini Chat Model:** responde usando únicamente
+   la documentación y decide entre `resolved` y `needs_review`.
+4. **Code in JavaScript:** valida y normaliza la salida del modelo.
+5. **Respond to Webhook:** devuelve el JSON final.
+
+Modelo: Gemini 3.5 Flash Lite. Se eligió porque `gemini-2.5-flash` ya no
+estaba disponible para cuentas nuevas.
+
+Política de derivación: se usa `needs_review` cuando falta información, la
+consulta es ambigua, está fuera del alcance o requiere gestión humana. La
+ausencia de información no se interpreta como que algo no existe.
+
+URL de producción: `http://localhost:5678/webhook/consultas`
