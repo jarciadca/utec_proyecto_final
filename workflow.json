@@ -1,0 +1,195 @@
+{
+  "name": "Consultas Horizonte",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "consultas",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5d540bc4-21bb-49f6-9097-7d4c11d60e6b",
+      "name": "Webhook",
+      "webhookId": "e78334d9-8681-4de0-bfe0-b756fb6d2cf0"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/files/knowledge/knowledge_base.md",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "a2f5a372-bc79-429f-b52c-e5fc308fafa6",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1088,
+        0
+      ],
+      "id": "cd2e3b87-b09b-4718-878f-98a8c7a155a5",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "d82700d1-648d-486c-a38f-5137611ee233",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Eres el asistente del Centro Horizonte. Respondes consultas usando ÚNICAMENTE la documentación que aparece abajo. No uses conocimiento externo ni inventes datos.\n\nDOCUMENTACIÓN:\n{{ $json.data }}\n\nCONSULTA:\n{{ $('Webhook').item.json.body.question }}\n\nPOLÍTICA:\n1. Usa \"resolved\" solo si TODAS las partes de la consulta se pueden responder con información explícita de la documentación y no requieren intervención humana.\n2. Usa \"needs_review\" si falta información, la consulta es ambigua, está fuera del alcance de la documentación o requiere una gestión humana (por ejemplo, un trámite o una decisión personal).\n3. Si la consulta tiene varias preguntas y alguna requiere revisión, deriva la consulta completa con \"needs_review\" y explica el motivo en \"reason\".\n4. Una negación explícita de la documentación sí puede fundamentar una respuesta. La ausencia de información NO permite afirmar que algo no existe o no estará disponible: en ese caso usa \"needs_review\".\n5. Si hay varios temas, elige la categoría principal.\n\nCATEGORÍAS (elige una): institucion, cursos, inscripciones, horarios, calendario, certificaciones, fuera_de_alcance.\nFUENTES VÁLIDAS (secciones de la documentación): institucion, cursos, inscripciones, calendario, certificaciones. Sin duplicados.\n\nFORMATO DE SALIDA: devuelve SOLO un objeto JSON, sin texto adicional ni bloques de código:\n{\"category\": \"...\", \"status\": \"resolved | needs_review\", \"answer\": \"...\", \"reason\": \"...\", \"sources\": [\"...\"]}\n\nREGLAS DEL FORMATO:\n- Si status es \"resolved\": \"answer\" es un texto no vacío, \"reason\" es null y \"sources\" tiene al menos una fuente que respalde la respuesta.\n- Si status es \"needs_review\": \"answer\" es null, \"reason\" es una explicación no vacía, y \"sources\" incluye las secciones que justifican la derivación (puede ser [] si la consulta está fuera del alcance).\n- Responde en español.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        672,
+        0
+      ],
+      "id": "4c6a94b4-628b-4cb3-b21a-ae519d205068",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        608,
+        208
+      ],
+      "id": "e1d0969f-3a5d-45bf-a7ac-150863905f7d",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "TdsAgl273GCGAEze",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.text ?? $input.first().json.output ?? '';\nconst id = $('Webhook').first().json.body.id;\n\nconst CATS = ['institucion','cursos','inscripciones','horarios','calendario','certificaciones','fuera_de_alcance'];\nconst SRC = ['institucion','cursos','inscripciones','calendario','certificaciones'];\n\nconst fallback = (reason) => ({\n  id, category: 'fuera_de_alcance', status: 'needs_review',\n  answer: null, reason, sources: []\n});\n\nlet p;\ntry {\n  p = JSON.parse(raw.replace(/```json|```/g, '').trim());\n} catch (e) {\n  return [{ json: fallback('La respuesta del modelo no tuvo un formato válido; requiere revisión humana.') }];\n}\n\nconst sources = [...new Set((Array.isArray(p.sources) ? p.sources : []).filter(s => SRC.includes(s)))];\nconst category = CATS.includes(p.category) ? p.category : 'fuera_de_alcance';\nconst hasAnswer = typeof p.answer === 'string' && p.answer.trim() !== '';\n\nif (p.status === 'resolved' && hasAnswer && sources.length > 0) {\n  return [{ json: { id, category, status: 'resolved', answer: p.answer.trim(), reason: null, sources } }];\n}\n\nconst reason = (typeof p.reason === 'string' && p.reason.trim() !== '')\n  ? p.reason.trim()\n  : 'La respuesta no cumplió las condiciones para resolverse automáticamente.';\nreturn [{ json: { id, category, status: 'needs_review', answer: null, reason, sources } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        928,
+        224
+      ],
+      "id": "88eb4f3d-1e3a-4739-bc4c-6ea61ad6a22f",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "180974c6-8553-4e20-803a-82d2c7ca84c4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7777cce5813dfe260a3ac21a0be77290288d3b34bb2da37260282b7dc1cddc83"
+  },
+  "nodeGroups": [],
+  "id": "ZqxbWMk9JN5JShLW",
+  "tags": []
+}

@@ -22,3 +22,26 @@ La documentación institucional se envía a Gemini como contexto, no para entren
 - **Estela:** Construcción del workflow en n8n, diseño del prompt y configuración de la credencial de Gemini.
 - **Cristian:** Integración de componentes, ejecución de las pruebas técnicas y documentación en `docs/pruebas.md`.
 - **Revisión:** Todos los cambios se integran mediante Pull Requests en GitHub, requiriendo la aprobación de al menos un compañero que no sea el autor del código.
+
+## Workflow de n8n
+
+El flujo `Consultas Horizonte` expone un webhook POST en `/webhook/consultas`
+y devuelve un JSON con el contrato definido (`id`, `category`, `status`,
+`answer`, `reason`, `sources`).
+
+Nodos, en orden:
+1. **Webhook:** recibe `{"id": "...", "question": "..."}`.
+2. **Extract from File:** carga la documentación del centro como texto.
+3. **Basic LLM Chain + Google Gemini Chat Model:** responde usando únicamente
+   la documentación y decide entre `resolved` y `needs_review`.
+4. **Code in JavaScript:** valida y normaliza la salida del modelo.
+5. **Respond to Webhook:** devuelve el JSON final.
+
+Modelo: Gemini 3.5 Flash Lite. Se eligió porque `gemini-2.5-flash` ya no
+estaba disponible para cuentas nuevas.
+
+Política de derivación: se usa `needs_review` cuando falta información, la
+consulta es ambigua, está fuera del alcance o requiere gestión humana. La
+ausencia de información no se interpreta como que algo no existe.
+
+URL de producción: `http://localhost:5678/webhook/consultas`
