@@ -25,3 +25,10 @@ Acordamos usar ramas protegidas y Pull Requests para revisar el trabajo cruzado.
 - **Problemas:** El error 404 en producción se debía a que el workflow no estaba publicado. El error 422 venía de las comillas del JSON en PowerShell, y se resolvió enviando el JSON desde un archivo UTF-8 con `--data-binary`.
 - **Pendientes:** Esperar la aprobación del PR #4 por jarciadca o Cristian. Coordinar con Joel la conexión de su Python al webhook: n8n solo escucha en `127.0.0.1:5678`, así que debe probar desde la misma máquina o hay que abrir el puerto. Confirmar que Joel lee `category` para el caso `fuera_de_alcance`.
 - **Evidencia:** Rama `feat/workflow-n8n`, commit `92520f7`. PR #4: https://github.com/jarciadca/utec_proyecto_final/pull/4
+
+**Fecha:** 8/12/2026
+- **Propósito:** Implementar el procesador Python e integrarlo con el webhook ya publicado por Estela.
+- **Cambios:** Se implementó `processor.py` (Tarea 2). Incluye lectura de los archivos de `inbox/`, validación estricta del contrato JSON (6 campos), manejo de excepciones (`try/except`) para fallos de red y persistencia del diccionario en `data/state.json` para no reprocesar consultas.
+- **Decisiones:** Se usó un diccionario indexado por ID para búsquedas instantáneas y se guarda en disco tras cada consulta para no perder progreso. Se acordó que el procesador lea `category` para manejar correctamente el caso de `fuera_de_alcance`.
+- **Uso de IA:** Usamos IA para generar la estructura inicial de la función `validar_respuesta`. Tuvimos que corregir el código generado para verificar que si el estado es `resolved`, el campo `answer` no sea nulo y la lista `sources` no esté vacía.
+- **Pendientes:** Realizar las pruebas de integración completas (Tarea 4) y las comprobaciones de fallos (Tarea 5).
