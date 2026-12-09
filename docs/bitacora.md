@@ -32,3 +32,9 @@ Acordamos usar ramas protegidas y Pull Requests para revisar el trabajo cruzado.
 - **Decisiones:** Se usó un diccionario indexado por ID para búsquedas instantáneas y se guarda en disco tras cada consulta para no perder progreso. Se acordó que el procesador lea `category` para manejar correctamente el caso de `fuera_de_alcance`.
 - **Uso de IA:** Usamos IA para generar la estructura inicial de la función `validar_respuesta`. Tuvimos que corregir el código generado para verificar que si el estado es `resolved`, el campo `answer` no sea nulo y la lista `sources` no esté vacía.
 - **Pendientes:** Realizar las pruebas de integración completas (Tarea 4) y las comprobaciones de fallos (Tarea 5).
+
+- **Fecha:** 8/12/2026
+- **Propósito:** Revisar y probar el PR #5 de Joel (procesador Python).
+- **Cambios:** Se revisó `processor.py` y se ejecutó contra el webhook de producción de n8n con las 12 consultas del `inbox`: 10 `resolved` y 2 `needs_review`, sin errores de contrato ni de conexión. Una segunda corrida saltó las 12 consultas ya procesadas, lo que confirma la persistencia en `data/state.json`. Se verificó contra `knowledge_base.md` que las respuestas de `consulta_009` y `consulta_011` se apoyan en una negación explícita de la documentación.
+- **Decisiones:** Se aprobó el PR #5 con sugerencias no bloqueantes: validar `answer: null` y `reason` no vacío en `needs_review`, validar `reason: null` en `resolved`, y guardar el estado también cuando la consulta está vacía. El PR #5 se fusionó en `main`.
+- **Evidencia:** PR #5: https://github.com/jarciadca/utec_proyecto_final/pull/5
