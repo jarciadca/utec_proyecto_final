@@ -52,3 +52,11 @@ Acordamos usar ramas protegidas y Pull Requests para revisar el trabajo cruzado.
 - **Dificultades:** Al editar el prompt en n8n el campo pasó momentáneamente a modo `Fixed` y devolvió `fuera_de_alcance` en las 12 consultas hasta restaurar el modo `Expression`. Además, la comprobación 5 detectó que `processor.py` no persiste en `data/state.json` las consultas vacías por un `continue` previo a `guardar_estado()`.
 - **Uso de IA:** Se usó IA para diseñar los 3 casos propios, los comandos de las 5 comprobaciones y el refinamiento de la regla 4 del prompt. Todos los resultados fueron verificados con ejecuciones reales de `py processor.py`.
 - **Pendientes:** Abrir PR de `test/pruebas-mejora` para revisión de Joel o Estela y pasar a la Tarea 6 (consolidación de README y presentación).
+
+- **Fecha:** 10/12/2026
+- **Propósito:** Aplicar en mi n8n la regla 4 del prompt acordada en el PR #9 y verificar la línea base con estado limpio.
+- **Cambios:** Se revisó el PR #8 (Tarea 4) y el PR #9 (Tarea 5). Se actualizó la regla 4 del nodo Basic LLM Chain, se mantuvo el prompt en modo Expression y se republicó el workflow. Se ejecutó `processor.py` con estado limpio sobre las 15 consultas del `inbox` (12 públicas y 3 propias): `consulta_001` a `008` `resolved`, `consulta_009` a `012` `needs_review` y los 3 casos propios `needs_review`. Frente a la corrida del 8/12 solo cambiaron `consulta_009` y `consulta_011`, de `resolved` a `needs_review`. Una segunda corrida saltó las 15 consultas ya procesadas.
+- **Decisiones:** Se acepta la regla 4 más estricta: las frases de la documentación como "no publica información" o "no hay fechas anunciadas" sobre disponibilidad futura no justifican `resolved`. Se corrige el criterio del 8/12, cuando se habían dado por válidas las respuestas de `consulta_009` y `consulta_011`.
+- **Problemas:** En `consulta_extra_01` la categoría es `fuera_de_alcance` pero `sources` es `["institucion"]`; el prompt admite `[]` en ese caso. Pendiente decidir si se ajusta el prompt.
+- **Pendientes:** Agregar un caso propio que deba salir `resolved`, reejecutar las 12 más de una vez para medir la variación entre corridas, y que Joel guarde el estado cuando la consulta está vacía.
+- **Evidencia:** PR #8 y PR #9 en `https://github.com/jarciadca/utec_proyecto_final/pulls`; salida de consola del 10/12.
