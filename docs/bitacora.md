@@ -38,3 +38,10 @@ Acordamos usar ramas protegidas y Pull Requests para revisar el trabajo cruzado.
 - **Cambios:** Se revisó `processor.py` y se ejecutó contra el webhook de producción de n8n con las 12 consultas del `inbox`: 10 `resolved` y 2 `needs_review`, sin errores de contrato ni de conexión. Una segunda corrida saltó las 12 consultas ya procesadas, lo que confirma la persistencia en `data/state.json`. Se verificó contra `knowledge_base.md` que las respuestas de `consulta_009` y `consulta_011` se apoyan en una negación explícita de la documentación.
 - **Decisiones:** Se aprobó el PR #5 con sugerencias no bloqueantes: validar `answer: null` y `reason` no vacío en `needs_review`, validar `reason: null` en `resolved`, y guardar el estado también cuando la consulta está vacía. El PR #5 se fusionó en `main`.
 - **Evidencia:** PR #5: https://github.com/jarciadca/utec_proyecto_final/pull/5
+
+- **Fecha:** 10/12/2026
+- **Propósito:** Tarea 4 - Integración del procesador Python con el workflow de n8n, línea base de las 12 consultas y prueba de persistencia.
+- **Cambios:** Se configuró el entorno local (`config.json` desde `config.example.json`, Docker/n8n 2.46.5 con credencial propia de Gemini y `workflow.json` publicado en producción). Se ejecutó `py processor.py` sobre las 12 consultas de `inbox/` (11 coincidieron con lo esperado; `consulta_011` devolvió `resolved` en lugar de `needs_review`), se verificó la persistencia en una segunda corrida y el reintento selectivo borrando `consulta_001` de `data/state.json`. Se registró la línea base en `docs/pruebas.md`.
+- **Decisiones:** Documentar la discrepancia de `consulta_011` en `docs/pruebas.md` como línea base antes de aplicar ajustes en la Tarea 5.
+- **Uso de IA:** Se usó IA para guiar los comandos de verificación local, importación en n8n y redacción de la tabla de `docs/pruebas.md`. Todo se verificó contra las salidas reales de `py processor.py` y `data/state.json`.
+- **Pendientes:** Abrir PR de `test/integracion-sistema` para revisión de Joel o Estela y continuar con la Tarea 5 (3 casos propios y 5 comprobaciones obligatorias sobre copia del estado).
