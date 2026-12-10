@@ -45,3 +45,10 @@ Acordamos usar ramas protegidas y Pull Requests para revisar el trabajo cruzado.
 - **Decisiones:** Documentar la discrepancia de `consulta_011` en `docs/pruebas.md` como línea base antes de aplicar ajustes en la Tarea 5.
 - **Uso de IA:** Se usó IA para guiar los comandos de verificación local, importación en n8n y redacción de la tabla de `docs/pruebas.md`. Todo se verificó contra las salidas reales de `py processor.py` y `data/state.json`.
 - **Pendientes:** Abrir PR de `test/integracion-sistema` para revisión de Joel o Estela y continuar con la Tarea 5 (3 casos propios y 5 comprobaciones obligatorias sobre copia del estado).
+
+- **Fecha:** 10/12/2026
+- **Propósito:** Tarea 5 - Casos propios, 5 comprobaciones técnicas y comparación de mejora en el prompt.
+- **Cambios:** Se crearon 3 casos propios en `inbox/` (`consulta_extra_01.txt` a `03.txt`: fuera de alcance, ambigua y multiparte con gestión humana), obteniendo `needs_review` en los tres. Se ejecutaron las 5 comprobaciones técnicas sobre copia de `data/state.json` (persistencia, fallo con n8n detenido, reintento al recuperar n8n, estado corrupto y consulta vacía). Se ajustó la regla 4 del prompt en n8n y `workflow.json` para derivar correctamente disponibilidad futura no publicada y se reejecutaron las 12 consultas públicas, pasando de 11/12 a 12/12 aciertos sin regresiones. Todo quedó documentado en `docs/pruebas.md`.
+- **Dificultades:** Al editar el prompt en n8n el campo pasó momentáneamente a modo `Fixed` y devolvió `fuera_de_alcance` en las 12 consultas hasta restaurar el modo `Expression`. Además, la comprobación 5 detectó que `processor.py` no persiste en `data/state.json` las consultas vacías por un `continue` previo a `guardar_estado()`.
+- **Uso de IA:** Se usó IA para diseñar los 3 casos propios, los comandos de las 5 comprobaciones y el refinamiento de la regla 4 del prompt. Todos los resultados fueron verificados con ejecuciones reales de `py processor.py`.
+- **Pendientes:** Abrir PR de `test/pruebas-mejora` para revisión de Joel o Estela y pasar a la Tarea 6 (consolidación de README y presentación).
