@@ -60,3 +60,14 @@ Acordamos usar ramas protegidas y Pull Requests para revisar el trabajo cruzado.
 - **Problemas:** En `consulta_extra_01` la categoría es `fuera_de_alcance` pero `sources` es `["institucion"]`; el prompt admite `[]` en ese caso. Pendiente decidir si se ajusta el prompt.
 - **Pendientes:** Agregar un caso propio que deba salir `resolved`, reejecutar las 12 más de una vez para medir la variación entre corridas, y que Joel guarde el estado cuando la consulta está vacía.
 - **Evidencia:** PR #8 y PR #9 en `https://github.com/jarciadca/utec_proyecto_final/pulls`; salida de consola del 10/12.
+
+- **Fecha:** 11/12/2026
+- **Propósito:** Aplicar mejoras de optimización y robustez en el procesamiento de archivos del `processor.py` (Tarea 5).
+- **Cambios:** 
+    1. Se modificó la lectura de la carpeta `inbox` agregando la función `sorted()`. Antes, el orden de procesamiento dependía de cómo el sistema operativo listaba los archivos, lo que hacía que las ejecuciones no fueran 100% reproducibles.
+    2. Se reemplazó el uso de `.replace(".txt", "")` por `os.path.splitext(archivo)[0]` para extraer el ID de la consulta. 
+- **Decisiones:** 
+    - Decidimos usar `sorted()` para garantizar que las consultas se procesen siempre en orden alfabético (del 001 al 012), facilitando la comparación de resultados y la depuración de errores. No mejora la velocidad, pero sí la reproducibilidad del sistema.
+    - Elegimos `os.path.splitext()` porque es una función nativa del sistema operativo mucho más segura y robusta que un `replace`. Si un archivo tuviera un nombre extraño (ej. `consulta.txt.txt`), el `replace` habría borrado ambos `.txt`, mientras que `splitext` separa inteligentemente el nombre de la última extensión, retornando una tupla segura.
+- **Uso de IA:** Se consultó a la IA sobre buenas prácticas de Python para el manejo de archivos. La IA sugirió ambas mejoras, las cuales fueron probadas localmente y verificadas contra el archivo `state.json` para confirmar que el orden y los IDs se generaran correctamente.
+- **Evidencia:** Cambios aplicados en `processor.py`. (Si tienes un PR abierto para esto, puedes poner el enlace aquí).

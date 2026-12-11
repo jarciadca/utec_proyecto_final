@@ -68,14 +68,18 @@ def main():
         print(f"Error: No existe la carpeta {inbox_dir}")
         return
 
-    archivos = [f for f in os.listdir(inbox_dir) if f.endswith(".txt")]
+    #archivos = [f for f in os.listdir(inbox_dir) if f.endswith(".txt")]
+    #optimizando
+    archivos = sorted(f for f in os.listdir(inbox_dir) if f.endswith(".txt"))
     
     if not archivos:
         print("No hay consultas pendientes en el inbox.")
         return
 
     for archivo in archivos:
-        id_consulta = archivo.replace(".txt", "")
+        #id_consulta = archivo.replace(".txt", "")
+        #optimizando
+        id_consulta = os.path.splitext(archivo)[0]
         
         # Si ya está resuelto o necesita revisión, lo saltamos
         if id_consulta in estado and estado[id_consulta]["status"] in ["resolved", "needs_review"]:
