@@ -77,3 +77,8 @@ Acordamos usar ramas protegidas y Pull Requests para revisar el trabajo cruzado.
     - Elegimos `os.path.splitext()` porque es una función nativa del sistema operativo mucho más segura y robusta que un `replace`. Si un archivo tuviera un nombre extraño (ej. `consulta.txt.txt`), el `replace` habría borrado ambos `.txt`, mientras que `splitext` separa inteligentemente el nombre de la última extensión, retornando una tupla segura.
 - **Uso de IA:** Se consultó a la IA sobre buenas prácticas de Python para el manejo de archivos. La IA sugirió ambas mejoras, las cuales fueron probadas localmente y verificadas contra el archivo `state.json` para confirmar que el orden y los IDs se generaran correctamente.
 - **Evidencia:** Cambios aplicados en `processor.py`. (Si tienes un PR abierto para esto, puedes poner el enlace aquí).
+
+- **Fecha:** 12/12/2026
+- **Propósito:** Tarea 6 - Consolidación de entrega final, diagrama de arquitectura, README y presentación.
+- **Cambios:** Se integraron las diapositivas de pruebas, mejora y demo en la presentación del equipo, se agregó el diagrama `docs/arquitectura_flujo.jpg`, se actualizó `README.md` con instrucciones reproducibles y enlace a Google Slides, y se creó `presentacion/README.md` con el guion de defensa. Se verificó que no existan secretos ni archivos locales rastreados en Git.
+- **Pendientes:** Aprobación y merge del PR final (`docs/entrega-final`) y ensayo grupal previo a la exposición.
