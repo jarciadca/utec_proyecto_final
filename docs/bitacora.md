@@ -45,3 +45,35 @@ Acordamos usar ramas protegidas y Pull Requests para revisar el trabajo cruzado.
 - **Decisiones:** Decidimos documentar este flujo *después* de programar, porque nos permitió validar que el diseño visual coincidiera exactamente con la lógica real implementada. Acordamos usar los términos "Arquitectura del Sistema" y "Flujo de Ejecución" para estandarizar nuestro lenguaje técnico de cara a la evaluación.
 - **Uso de IA:** Utilizamos IA generativa para crear la representación visual. Iteramos el prompt tres veces: la primera IA cometió errores de lógica (conectó Gemini directamente al `state.json`), así que le indicamos la corrección (el flujo debía ser Gemini -> n8n -> Python -> JSON). Finalmente, verificamos manualmente que los números del 1 al 8 coincidieran con el código de `processor.py`.
 - **Evidencia:** Diagrama `diagrama-arquitectura-sistema.png` en la carpeta `presentacion/`
+- **Fecha:** 10/12/2026
+- **Propósito:** Tarea 4 - Integración del procesador Python con el workflow de n8n, línea base de las 12 consultas y prueba de persistencia.
+- **Cambios:** Se configuró el entorno local (`config.json` desde `config.example.json`, Docker/n8n 2.46.5 con credencial propia de Gemini y `workflow.json` publicado en producción). Se ejecutó `py processor.py` sobre las 12 consultas de `inbox/` (11 coincidieron con lo esperado; `consulta_011` devolvió `resolved` en lugar de `needs_review`), se verificó la persistencia en una segunda corrida y el reintento selectivo borrando `consulta_001` de `data/state.json`. Se registró la línea base en `docs/pruebas.md`.
+- **Decisiones:** Documentar la discrepancia de `consulta_011` en `docs/pruebas.md` como línea base antes de aplicar ajustes en la Tarea 5.
+- **Uso de IA:** Se usó IA para guiar los comandos de verificación local, importación en n8n y redacción de la tabla de `docs/pruebas.md`. Todo se verificó contra las salidas reales de `py processor.py` y `data/state.json`.
+- **Pendientes:** Abrir PR de `test/integracion-sistema` para revisión de Joel o Estela y continuar con la Tarea 5 (3 casos propios y 5 comprobaciones obligatorias sobre copia del estado).
+
+- **Fecha:** 10/12/2026
+- **Propósito:** Tarea 5 - Casos propios, 5 comprobaciones técnicas y comparación de mejora en el prompt.
+- **Cambios:** Se crearon 3 casos propios en `inbox/` (`consulta_extra_01.txt` a `03.txt`: fuera de alcance, ambigua y multiparte con gestión humana), obteniendo `needs_review` en los tres. Se ejecutaron las 5 comprobaciones técnicas sobre copia de `data/state.json` (persistencia, fallo con n8n detenido, reintento al recuperar n8n, estado corrupto y consulta vacía). Se ajustó la regla 4 del prompt en n8n y `workflow.json` para derivar correctamente disponibilidad futura no publicada y se reejecutaron las 12 consultas públicas, pasando de 11/12 a 12/12 aciertos sin regresiones. Todo quedó documentado en `docs/pruebas.md`.
+- **Dificultades:** Al editar el prompt en n8n el campo pasó momentáneamente a modo `Fixed` y devolvió `fuera_de_alcance` en las 12 consultas hasta restaurar el modo `Expression`. Además, la comprobación 5 detectó que `processor.py` no persiste en `data/state.json` las consultas vacías por un `continue` previo a `guardar_estado()`.
+- **Uso de IA:** Se usó IA para diseñar los 3 casos propios, los comandos de las 5 comprobaciones y el refinamiento de la regla 4 del prompt. Todos los resultados fueron verificados con ejecuciones reales de `py processor.py`.
+- **Pendientes:** Abrir PR de `test/pruebas-mejora` para revisión de Joel o Estela y pasar a la Tarea 6 (consolidación de README y presentación).
+
+- **Fecha:** 10/12/2026
+- **Propósito:** Aplicar en mi n8n la regla 4 del prompt acordada en el PR #9 y verificar la línea base con estado limpio.
+- **Cambios:** Se revisó el PR #8 (Tarea 4) y el PR #9 (Tarea 5). Se actualizó la regla 4 del nodo Basic LLM Chain, se mantuvo el prompt en modo Expression y se republicó el workflow. Se ejecutó `processor.py` con estado limpio sobre las 15 consultas del `inbox` (12 públicas y 3 propias): `consulta_001` a `008` `resolved`, `consulta_009` a `012` `needs_review` y los 3 casos propios `needs_review`. Frente a la corrida del 8/12 solo cambiaron `consulta_009` y `consulta_011`, de `resolved` a `needs_review`. Una segunda corrida saltó las 15 consultas ya procesadas.
+- **Decisiones:** Se acepta la regla 4 más estricta: las frases de la documentación como "no publica información" o "no hay fechas anunciadas" sobre disponibilidad futura no justifican `resolved`. Se corrige el criterio del 8/12, cuando se habían dado por válidas las respuestas de `consulta_009` y `consulta_011`.
+- **Problemas:** En `consulta_extra_01` la categoría es `fuera_de_alcance` pero `sources` es `["institucion"]`; el prompt admite `[]` en ese caso. Pendiente decidir si se ajusta el prompt.
+- **Pendientes:** Agregar un caso propio que deba salir `resolved`, reejecutar las 12 más de una vez para medir la variación entre corridas, y que Joel guarde el estado cuando la consulta está vacía.
+- **Evidencia:** PR #8 y PR #9 en `https://github.com/jarciadca/utec_proyecto_final/pulls`; salida de consola del 10/12.
+
+- **Fecha:** 11/12/2026
+- **Propósito:** Aplicar mejoras de optimización y robustez en el procesamiento de archivos del `processor.py` (Tarea 5).
+- **Cambios:** 
+    1. Se modificó la lectura de la carpeta `inbox` agregando la función `sorted()`. Antes, el orden de procesamiento dependía de cómo el sistema operativo listaba los archivos, lo que hacía que las ejecuciones no fueran 100% reproducibles.
+    2. Se reemplazó el uso de `.replace(".txt", "")` por `os.path.splitext(archivo)[0]` para extraer el ID de la consulta. 
+- **Decisiones:** 
+    - Decidimos usar `sorted()` para garantizar que las consultas se procesen siempre en orden alfabético (del 001 al 012), facilitando la comparación de resultados y la depuración de errores. No mejora la velocidad, pero sí la reproducibilidad del sistema.
+    - Elegimos `os.path.splitext()` porque es una función nativa del sistema operativo mucho más segura y robusta que un `replace`. Si un archivo tuviera un nombre extraño (ej. `consulta.txt.txt`), el `replace` habría borrado ambos `.txt`, mientras que `splitext` separa inteligentemente el nombre de la última extensión, retornando una tupla segura.
+- **Uso de IA:** Se consultó a la IA sobre buenas prácticas de Python para el manejo de archivos. La IA sugirió ambas mejoras, las cuales fueron probadas localmente y verificadas contra el archivo `state.json` para confirmar que el orden y los IDs se generaran correctamente.
+- **Evidencia:** Cambios aplicados en `processor.py`. (Si tienes un PR abierto para esto, puedes poner el enlace aquí).
