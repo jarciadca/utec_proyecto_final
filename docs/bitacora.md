@@ -77,3 +77,12 @@ Acordamos usar ramas protegidas y Pull Requests para revisar el trabajo cruzado.
     - Elegimos `os.path.splitext()` porque es una función nativa del sistema operativo mucho más segura y robusta que un `replace`. Si un archivo tuviera un nombre extraño (ej. `consulta.txt.txt`), el `replace` habría borrado ambos `.txt`, mientras que `splitext` separa inteligentemente el nombre de la última extensión, retornando una tupla segura.
 - **Uso de IA:** Se consultó a la IA sobre buenas prácticas de Python para el manejo de archivos. La IA sugirió ambas mejoras, las cuales fueron probadas localmente y verificadas contra el archivo `state.json` para confirmar que el orden y los IDs se generaran correctamente.
 - **Evidencia:** Cambios aplicados en `processor.py`. (Si tienes un PR abierto para esto, puedes poner el enlace aquí).
+
+- **Fecha:** 13/12/2026
+- **Propósito:** Solucionar un bug de persistencia y consolidar la presentación final.
+- **Cambios (Código):** Se corrigió un error detectado en las pruebas de la Tarea 5. Cuando una consulta estaba vacía, el procesador la marcaba como error en memoria, pero un `continue` mal ubicado hacía que se saltara la función `guardar_estado()`, por lo que el error no se persistía en el disco. Se agregó la llamada a `guardar_estado()` justo antes del `continue` en el bloque de validación de consultas vacías.
+- **Cambios (Documentación):** Se finalizó la presentación oficial del proyecto, que resume la arquitectura, el flujo de ejecución, las decisiones técnicas y los resultados de las pruebas. La presentación se subió a Google Drive y se generó el enlace público de lectura.
+- **Decisiones:** Consideramos que documentar y solucionar este bug era crucial para cumplir con el requisito de resiliencia. Cualquier fallo técnico, incluso una consulta vacía, debe quedar registrado en el `state.json`.
+- **Evidencia:** 
+  - Código corregido en `processor.py`.
+  - Presentación final: https://docs.google.com/presentation/d/17WwX8BbgMjzcja8j1cdJPo7YlKiVlnvq/edit?usp=drive_link&ouid=115041037372914402841&rtpof=true&sd=true
