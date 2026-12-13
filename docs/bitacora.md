@@ -82,3 +82,11 @@ Acordamos usar ramas protegidas y Pull Requests para revisar el trabajo cruzado.
 - **Propósito:** Tarea 6 - Consolidación de entrega final, diagrama de arquitectura, README y presentación.
 - **Cambios:** Se integraron las diapositivas de pruebas, mejora y demo en la presentación del equipo, se agregó el diagrama `docs/arquitectura_flujo.jpg`, se actualizó `README.md` con instrucciones reproducibles y enlace a Google Slides, y se creó `presentacion/README.md` con el guion de defensa. Se verificó que no existan secretos ni archivos locales rastreados en Git.
 - **Pendientes:** Aprobación y merge del PR final (`docs/entrega-final`) y ensayo grupal previo a la exposición.
+- **Fecha:** 13/12/2026
+- **Propósito:** Solucionar un bug de persistencia y consolidar la presentación final.
+- **Cambios (Código):** Se corrigió un error detectado en las pruebas de la Tarea 5. Cuando una consulta estaba vacía, el procesador la marcaba como error en memoria, pero un `continue` mal ubicado hacía que se saltara la función `guardar_estado()`, por lo que el error no se persistía en el disco. Se agregó la llamada a `guardar_estado()` justo antes del `continue` en el bloque de validación de consultas vacías.
+- **Cambios (Documentación):** Se finalizó la presentación oficial del proyecto, que resume la arquitectura, el flujo de ejecución, las decisiones técnicas y los resultados de las pruebas. La presentación se subió a Google Drive y se generó el enlace público de lectura.
+- **Decisiones:** Consideramos que documentar y solucionar este bug era crucial para cumplir con el requisito de resiliencia. Cualquier fallo técnico, incluso una consulta vacía, debe quedar registrado en el `state.json`.
+- **Evidencia:** 
+  - Código corregido en `processor.py`.
+  - Presentación final: https://docs.google.com/presentation/d/17WwX8BbgMjzcja8j1cdJPo7YlKiVlnvq/edit?usp=drive_link&ouid=115041037372914402841&rtpof=true&sd=true

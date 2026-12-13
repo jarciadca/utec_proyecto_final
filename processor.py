@@ -93,6 +93,7 @@ def main():
         if not pregunta:
             print(f"Error: {id_consulta} está vacía.")
             estado[id_consulta] = {"status": "error", "reason": "Consulta vacía", "answer": None, "category": "error", "sources": []}
+            guardar_estado(state_file, estado)
             continue
 
         # Enviar a n8n
