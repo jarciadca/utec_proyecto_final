@@ -10,7 +10,7 @@ Solución del equipo para clasificar y responder consultas administrativas del C
 
 ## Arquitectura y flujo de una consulta
 
-[docs/arquitectura_flujo_datos.jpeg]
+![Diagrama de arquitectura y flujo de datos](docs/arquitectura_flujo_datos.jpeg)
 
 1. `processor.py` lee en orden alfabético los archivos `.txt` de `inbox/` (extrayendo el `id` con `os.path.splitext`) y omite los ya finalizados (`resolved` o `needs_review`) en `data/state.json`.
 2. Envía cada consulta pendiente mediante `http_client.py` (`call_n8n`) al webhook de producción de n8n (`POST /webhook/consultas`).
